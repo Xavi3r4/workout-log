@@ -329,9 +329,9 @@ function viewSettings() {
   h`<form class="stack" data-form="code"><label><span>其他裝置已經連接過？貼上設定碼</span><input name="code" type="password" autocomplete="off"></label><button class="btn">用設定碼連接</button></form>
     <form class="stack" data-form="connect"><h2>第一次設定</h2><ol><li><a href="https://github.com/new?name=workout-data&visibility=private" target="_blank" rel="noopener">建立私人 repo</a>，取名 workout-data，選 Private</li><li><a href="https://github.com/settings/personal-access-tokens/new?name=workout-log&contents=write" target="_blank" rel="noopener">建立 Token</a>：Repository access 選 Only select repositories 並勾 workout-data，Permissions 的 Contents 設 Read and write</li><li>把兩者填在下面</li></ol>
     <label><span>資料 repo（帳號/名稱）</span><input name="repo" placeholder="你的帳號/workout-data" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><label><span>Token</span><input name="token" type="password" placeholder="github_pat_…" autocomplete="off"></label><button class="btn main">連接</button></form>`}</section>
-  <section class="card stack"><h2>匯入文字紀錄</h2><p class="mute small">選你的文字檔，或把內容貼上。同一天的紀錄重複匯入不會變兩份。</p>
+  <section class="card stack"><h2>匯入舊紀錄</h2><p class="mute small">選文字檔或 data.json 備份檔，也可以把檔案內容整份貼上。同一天的紀錄重複匯入不會變兩份。</p>
     <input type="file" accept=".txt,.json,text/plain,application/json" data-k="file" aria-label="選擇檔案"><form data-form="import" class="stack"><textarea name="t" aria-label="貼上文字紀錄" placeholder="12/16&#10;單邊臀推 25 10*3"></textarea><button class="btn">匯入貼上的內容</button></form><div id="import-result"></div></section>
-  <section class="card stack"><h2>備份</h2><p class="mute small">目前這台裝置有 ${n} 次訓練、${C.liveBody(db).length} 次體脂測量。文字檔只含訓練，完整備份兩者都有。</p><div class="row"><button class="btn" data-act="export-txt">匯出文字檔</button><button class="btn" data-act="export-json">匯出完整備份</button></div></section></div>`;
+  <section class="card stack"><h2>匯出備份</h2><p class="mute small">目前這台裝置有 ${n} 次訓練、${C.liveBody(db).length} 次體脂測量。文字檔只含訓練，完整備份兩者都有。</p><div class="row"><button class="btn" data-act="export-txt">匯出文字檔</button><button class="btn" data-act="export-json">匯出完整備份</button></div></section></div>`;
 }
 function importText(t) {
   let list, errors = [], body = [];
@@ -344,12 +344,18 @@ function importText(t) {
   } else ({ workouts: list, errors } = C.parseText(t));
   const have = new Map(db.workouts.map((w) => [w.id, w]));
   const add = list.filter((w) => w.exercises.length && (!have.has(w.id) || have.get(w.id).deleted));
+  $('[data-form=import]')?.reset();
   if (add.length || body.length) change(add.map((w) => have.has(w.id) ? stamp(w) : w), body);
   const skip = list.filter((w) => w.exercises.length).length - add.length;
   toast(`匯入 ${add.length} 次訓練`);
   $('#import-result').innerHTML = h`<p><b>匯入了 ${add.length} 次訓練${body.length > 0 && `、${body.length} 次體脂測量`}。</b>${skip > 0 ? `${skip} 次已經有了，略過。` : ''} <a href="#log">看紀錄</a></p>${errors.length > 0 && h`<p class="bad">有 ${errors.length} 行看不懂，沒有匯入：</p><ul>${errors.slice(0, 50).map((e) => h`<li>第 ${e.line} 行：${e.text}</li>`)}</ul>`}`;
 }
-function download(name, text, type) {
+async function download(name, text, type) {
+  // iPhone／iPad 直接下載會跳到整頁文字，改用分享選單存檔
+  const file = new File([text], name, { type });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
 }
