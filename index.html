@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#e9ecee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111417" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="健身紀錄">
+<title>健身紀錄</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav id="nav" aria-label="主選單">
+  <a href="#log">紀錄</a>
+  <a href="#edit">記一筆</a>
+  <a href="#progress">進步</a>
+  <a href="#body">身體</a>
+  <a href="#settings">設定</a>
+</nav>
+<button id="status" type="button"></button>
+<main id="main" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<datalist id="names"></datalist>
+<noscript>這個網站需要開啟 JavaScript。</noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
